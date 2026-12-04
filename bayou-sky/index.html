@@ -558,7 +558,8 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
         var txt=r.p.productText, lines=txt.split(/\r?\n/);
         var chances=lines.filter(function(l){ return /Formation chance through/i.test(l); });
         var flat=txt.replace(/\s+/g,' '), named=[], re=/(Hurricane|Tropical Storm|Tropical Depression|Subtropical Storm|Post-Tropical Cyclone|Potential Tropical Cyclone)\s+([A-Z][a-z]+)/g, m;
-        while((m=re.exec(flat))){ if(m[2]!=='Center'&&m[2]!=='Watch'&&m[2]!=='Warning'&&named.indexOf(m[0])<0) named.push(m[0]); }
+        var notNames=/^(Center|Watch|Watches|Warning|Warnings|Season|Hunter|Hunters|Outlook|Outlooks|Specialist|Specialists|Preparedness|Program|Advisory|Advisories|Activity|Local|Database)$/;
+        while((m=re.exec(flat))){ if(!notNames.test(m[2])&&named.indexOf(m[0])<0) named.push(m[0]); }
         var quiet=!chances.length && !named.length;
         var b=el('div','basin'), ic=document.createElement('div'); ic.innerHTML=quiet?CALM:HURR; b.appendChild(ic.firstChild);
         var body=el('div'); body.style.flex='1';
