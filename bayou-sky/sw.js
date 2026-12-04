@@ -1,9 +1,11 @@
 // Bayou Sky service worker: keeps the app itself available offline.
 // Weather data is always fetched live and never cached here.
-const CACHE = 'bayou-sky-v4';
+const CACHE = 'bayou-sky-v5';
 const APP_FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
-  'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
+  'icons/apple-touch-icon.png', 'icons/favicon-48.png',
+  'fonts/limelight-latin-400-normal.woff2', 'lib/leaflet/leaflet.js', 'lib/leaflet/leaflet.css',
+  'lib/leaflet/images/layers.png', 'lib/leaflet/images/layers-2x.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_FILES)).then(() => self.skipWaiting()));
