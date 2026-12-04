@@ -186,6 +186,22 @@ body.welcome footer{text-align:center}
 body.mapfull{overflow:hidden}
 .here-dot{width:16px;height:16px;border-radius:50%;background:#7cc4ff;border:3px solid #fff;box-shadow:0 0 0 0 rgba(124,196,255,.8);animation:herepulse 2s ease-out infinite}
 @keyframes herepulse{to{box-shadow:0 0 0 16px rgba(124,196,255,0)}}
+.hlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.74rem;color:var(--muted);margin-top:8px}
+.hlegend span{display:inline-flex;align-items:center;gap:5px}
+.hlegend i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.hlegend i.dotb{width:11px;height:11px;border-radius:50%}
+.lsr{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 10px/1 system-ui,sans-serif;color:#fff;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.lsr-T{background:#e0242c}.lsr-H{background:#1e9e4a}.lsr-W{background:#2f6fe0}.lsr-F{background:#0f9c9c}.lsr-O{background:#6b6b7a}
+.hlegend .lsr{width:15px;height:15px;font-size:9px}
+#nearby{margin-top:14px}
+#nearby h3{font-size:.92rem;margin:0 0 4px;font-weight:600}
+.near{display:flex;gap:10px;align-items:center;background:var(--glass2);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:12px;padding:9px 11px;margin-top:8px}
+.near.tor{border-left-color:#ff3b3b}.near.rot{border-left-color:#b46bff}.near.ffw{border-left-color:#2fd07a}.near.ewx{border-left-color:#ff4fd8}
+.near p{margin:0;font-size:.9rem}.near b{display:block}
+.near.toward{background:rgba(255,59,59,.16)}
+.near button{margin-left:auto;flex:none}
+.leaflet-popup-content{font-size:.85rem;line-height:1.4;color:#0b1220;margin:10px 14px}
+.leaflet-popup-content b{display:block;font-size:.95rem;margin-bottom:2px}
 .leaflet-container{font:inherit;font-size:.78rem}
 .leaflet-control-attribution{background:rgba(10,16,30,.72)!important;color:rgba(255,255,255,.75)}
 .leaflet-control-attribution a{color:var(--accent)}
@@ -222,7 +238,7 @@ body.mapfull{overflow:hidden}
   <p class="fine">Live from NOAA and the National Weather Service. For information only. Follow official guidance in an emergency.</p>
 
   <div id="out" hidden>
-    <div class="panel"><h2>&#9888;&#65039; Active weather alerts</h2><div id="alerts" class="loading">Loading</div></div>
+    <div class="panel"><h2>&#9888;&#65039; Active weather alerts</h2><div id="alerts" class="loading">Loading</div><div id="nearby" aria-live="polite"></div></div>
     <div class="grid">
       <div class="panel"><h2>Right now <span class="sub" id="placeName"></span></h2><div id="now" class="loading">Loading</div></div>
       <div class="panel radarpanel" id="radarPanel"><h2>Radar <span class="sub" id="radarAge"></span></h2>
@@ -234,6 +250,7 @@ body.mapfull{overflow:hidden}
           <button type="button" class="ghost" id="fullBtn">Full screen</button>
         </div>
         <div class="legend" aria-hidden="true"><span>Light</span><i></i><span>Heavy</span></div>
+        <div class="hlegend" aria-hidden="true"><span><i style="background:#ff3b3b"></i>Tornado warning</span><span><i style="background:#ffb020"></i>Severe storm warning</span><span><i style="background:#2fd07a"></i>Flash flood warning</span><span><i class="dotb" style="background:#b46bff"></i>Rotation on radar</span><span><b class="lsr lsr-T">T</b>Storm report</span></div>
         <div id="radar"></div>
       </div>
     </div>
@@ -248,7 +265,7 @@ body.mapfull{overflow:hidden}
       <div id="aurora" class="loading">Loading</div>
     </div>
   </div>
-  <footer>Data: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>, <a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener">National Hurricane Center</a>. City search by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Radar map tiles from the <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet</a>, base maps from the <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS National Map</a>. Refreshes every 10 minutes while open. Bayou Sky is not affiliated with NOAA or the National Weather Service. <a href="privacy.html">Privacy policy</a></footer>
+  <footer>Data: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>, <a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener">National Hurricane Center</a>, <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener">Storm Prediction Center</a>. City search by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Radar map tiles, storm reports and radar storm data from the <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet</a>, base maps from the <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS National Map</a>. Refreshes every 10 minutes while open. Bayou Sky is not affiliated with NOAA or the National Weather Service. <a href="privacy.html">Privacy policy</a></footer>
 </div>
 
 <script src="lib/leaflet/leaflet.js"></script>
@@ -599,7 +616,7 @@ body.mapfull{overflow:hidden}
   }
   /* ================= radar map (zoom, drag, animated loop) ================= */
   var IEM='https://mesonet.agron.iastate.edu', USGS='https://basemap.nationalmap.gov/arcgis/rest/services/';
-  var map=null, hereMarker=null, mapKey='', frames=[], frameIdx=0, playTimer=null, playing=true, framesLoadedAt=0;
+  var map=null, hereMarker=null, layerCtl=null, mapKey='', frames=[], frameIdx=0, playTimer=null, playing=true, framesLoadedAt=0;
   function pad2(n){ return (n<10?'0':'')+n; }
   function stamp(d){ return d.getUTCFullYear()+pad2(d.getUTCMonth()+1)+pad2(d.getUTCDate())+pad2(d.getUTCHours())+pad2(d.getUTCMinutes()); }
   function clock(d){ return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
@@ -616,7 +633,8 @@ body.mapfull{overflow:hidden}
       var sat=L.layerGroup([L.tileLayer(USGS+'USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:12,attribution:usgs}),
         L.tileLayer(IEM+'/c/tile.py/1.0.0/usstates/{z}/{x}/{y}.png',{maxZoom:12,opacity:.8})]);
       topo.addTo(map);
-      L.control.layers({'Map':topo,'Satellite':sat},null,{position:'topright'}).addTo(map);
+      layerCtl=L.control.layers({'Map':topo,'Satellite':sat},null,{position:'topright'}).addTo(map);
+      initHazardLayers();
       map.on('click',function(){ map.scrollWheelZoom.enable(); });
       map.on('mouseout',function(){ map.scrollWheelZoom.disable(); });
       hereMarker=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="here-dot"></div>',iconSize:[16,16],iconAnchor:[8,8]}),keyboard:false,interactive:false}).addTo(map);
@@ -625,6 +643,7 @@ body.mapfull{overflow:hidden}
     if(key!==mapKey){ mapKey=key; map.setView([lat,lon],7.5); hereMarker.setLatLng([lat,lon]); }
     setTimeout(function(){ map.invalidateSize(); },120);
     if(Date.now()-framesLoadedAt>240000) loadFrames();
+    if(Date.now()-hazLoadedAt>60000) loadHazards(); else drawNearby();
   }
   function loadFrames(){
     framesLoadedAt=Date.now();
@@ -672,6 +691,132 @@ body.mapfull{overflow:hidden}
   }
   $('fullBtn').onclick=function(){ setFull(!$('radarPanel').classList.contains('full')); };
   addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('radarPanel').classList.contains('full')) setFull(false); });
+
+  /* ================= hazards: warnings, storm paths, rotation, storm reports, outlook ================= */
+  var HZ={}, hazData={warns:[],rot:[]}, hazLoadedAt=0, hazTimer=null;
+  var WARN_STYLE={'Tornado Warning':{c:'#ff3b3b',w:3.5,f:.2,o:5,k:'tor'},'Extreme Wind Warning':{c:'#ff4fd8',w:3,f:.15,o:4,k:'ewx'},
+    'Severe Thunderstorm Warning':{c:'#ffb020',w:2.5,f:.12,o:3,k:'svr'},'Flash Flood Warning':{c:'#2fd07a',w:2.5,f:.12,o:2,k:'ffw'},'Special Marine Warning':{c:'#4fc3ff',w:2,f:.08,o:1,k:'smw'}};
+  var DIRS=['north','northeast','east','southeast','south','southwest','west','northwest'];
+  function dirWord(b){ return DIRS[Math.round((((b%360)+360)%360)/45)%8]; }
+  function miles(a1,o1,a2,o2){ var r=Math.PI/180, dA=(a2-a1)*r, dO=(o2-o1)*r, x=Math.sin(dA/2)*Math.sin(dA/2)+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)*Math.sin(dO/2); return 7917.6*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }
+  function bearing(a1,o1,a2,o2){ var r=Math.PI/180, y=Math.sin((o2-o1)*r)*Math.cos(a2*r), x=Math.cos(a1*r)*Math.sin(a2*r)-Math.sin(a1*r)*Math.cos(a2*r)*Math.cos((o2-o1)*r); return (Math.atan2(y,x)/r+360)%360; }
+  function move(p,brg,mi){ var r=Math.PI/180; return [p[0]+mi*Math.cos(brg*r)/69, p[1]+mi*Math.sin(brg*r)/(69*Math.cos(p[0]*r))]; }
+  function avgPt(pts){ var a=0,o=0; pts.forEach(function(p){ a+=p[0]; o+=p[1]; }); return [a/pts.length,o/pts.length]; }
+  /* NWS storm motion, e.g. "2026-12-04T03:17:00-00:00...storm...225DEG...14KT...30.86,-89.0". The degrees are where the storm is moving FROM. */
+  function parseMotion(s){
+    var m=s&&s.match(/^(\S+?)\.\.\.[^.]*\.\.\.(\d+)DEG\.\.\.(\d+)KT\.\.\.(.+)$/); if(!m) return null;
+    var pts=m[4].trim().split(/\s+/).map(function(t){ var a=t.split(','); return [parseFloat(a[0]),parseFloat(a[1])]; }).filter(function(p){ return !isNaN(p[0])&&!isNaN(p[1]); });
+    var t=new Date(m[1]); if(!pts.length||isNaN(t)) return null;
+    return {time:t,toward:(parseInt(m[2],10)+180)%360,mph:Math.round(parseInt(m[3],10)*1.15078),pts:pts};
+  }
+  function nowPos(mo){ var mins=Math.min(60,Math.max(0,(Date.now()-mo.time)/60000)); return move(avgPt(mo.pts),mo.toward,mo.mph*mins/60); }
+  function popupNode(title,lines){ var d=el('div'); d.appendChild(el('b','',title)); lines.forEach(function(l){ if(l) d.appendChild(el('div','',l)); }); return d; }
+  var LSR_NAMES={'TSTM WND DMG':'Thunderstorm wind damage','TSTM WND GST':'Thunderstorm wind gust','NON-TSTM WND DMG':'Wind damage','NON-TSTM WND GST':'Wind gust','MARINE TSTM WIND':'Marine thunderstorm wind','FUNNEL CLOUD':'Funnel cloud'};
+  function lsrName(t){ t=String(t||'').toUpperCase(); return LSR_NAMES[t]||t.charAt(0)+t.slice(1).toLowerCase(); }
+  function initHazardLayers(){
+    HZ.warn=L.layerGroup().addTo(map); HZ.paths=L.layerGroup().addTo(map); HZ.rot=L.layerGroup().addTo(map); HZ.lsr=L.layerGroup().addTo(map); HZ.spc=L.layerGroup();
+    layerCtl.addOverlay(HZ.warn,'Warnings'); layerCtl.addOverlay(HZ.paths,'Storm paths'); layerCtl.addOverlay(HZ.rot,'Rotation on radar');
+    layerCtl.addOverlay(HZ.lsr,'Storm reports, last 6 hours'); layerCtl.addOverlay(HZ.spc,"Today's severe weather risk");
+    clearInterval(hazTimer); hazTimer=setInterval(function(){ if(!document.hidden&&current) loadHazards(); },300000);
+  }
+  function drawPath(group,start,toward,mph,t0,color,steps,popup){
+    var line=[start], k;
+    for(k=1;k<=steps;k++){ var p=move(start,toward,mph*k/4); line.push(p);
+      L.circleMarker(p,{radius:3.5,color:color,weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(clock(new Date(t0+k*900000)),{direction:'top'}).addTo(group); }
+    L.polyline(line,{color:color,weight:3,dashArray:'7 6',opacity:.95,interactive:false}).addTo(group);
+    var tip=line[line.length-1], len=Math.max(1.2,mph*.06);
+    L.polygon([tip,move(tip,toward+150,len),move(tip,toward-150,len)],{color:color,weight:1,fillColor:color,fillOpacity:1,interactive:false}).addTo(group);
+    L.circleMarker(start,{radius:7,color:'#fff',weight:2.5,fillColor:color,fillOpacity:1}).bindPopup(popup).addTo(group);
+  }
+  function loadHazards(){
+    if(!map) return; hazLoadedAt=Date.now();
+    var ev=['Tornado Warning','Severe Thunderstorm Warning','Flash Flood Warning','Extreme Wind Warning','Special Marine Warning'];
+    var pW=getJSON('https://api.weather.gov/alerts/active?event='+ev.map(encodeURIComponent).join(',')).then(function(d){
+      HZ.warn.clearLayers(); HZ.paths.clearLayers(); var warns=[];
+      (d.features||[]).filter(function(f){ return f.geometry&&WARN_STYLE[f.properties.event]; })
+        .sort(function(a,b){ return WARN_STYLE[a.properties.event].o-WARN_STYLE[b.properties.event].o; })
+        .forEach(function(f){
+          var p=f.properties, st=WARN_STYLE[p.event], pa=p.parameters||{}, mo=parseMotion((pa.eventMotionDescription||[])[0]);
+          var lines=[p.areaDesc,'Until '+fmtTime(p.ends||p.expires)];
+          if(pa.tornadoDetection) lines.push('Tornado: '+String(pa.tornadoDetection[0]).toLowerCase());
+          if(pa.maxHailSize&&parseFloat(pa.maxHailSize[0])>0) lines.push('Hail up to '+pa.maxHailSize[0]+' inch');
+          if(pa.maxWindGust) lines.push('Wind gusts to '+String(pa.maxWindGust[0]).toLowerCase());
+          if(mo) lines.push('Storm moving '+dirWord(mo.toward)+' at '+mo.mph+' mph');
+          L.geoJSON(f,{style:{color:st.c,weight:st.w,fillColor:st.c,fillOpacity:st.f}}).bindPopup(popupNode(p.event,lines)).addTo(HZ.warn);
+          var ring=f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0];
+          var center=mo?nowPos(mo):avgPt(ring.map(function(c){ return [c[1],c[0]]; }));
+          if(mo&&mo.mph>0&&p.event!=='Flash Flood Warning'){
+            if(mo.pts.length>1) L.polyline(mo.pts,{color:st.c,weight:5,opacity:.9,interactive:false}).addTo(HZ.paths);
+            drawPath(HZ.paths,avgPt(mo.pts),mo.toward,mo.mph,mo.time.getTime(),st.c,4,popupNode(p.event,['Storm reported here at '+clock(mo.time)+', moving '+dirWord(mo.toward)+' at '+mo.mph+' mph.','Dots show where it would be every 15 minutes if it keeps this path.']));
+          }
+          warns.push({event:p.event,k:st.k,center:center,mo:mo,area:p.areaDesc,ends:p.ends||p.expires});
+        });
+      hazData.warns=warns;
+    }).catch(function(){});
+    var pR=getJSON(IEM+'/geojson/nexrad_attr.geojson').then(function(d){
+      HZ.rot.clearLayers(); var rot=[];
+      (d.features||[]).forEach(function(f){
+        var p=f.properties, tvs=p.tvs&&p.tvs!=='NONE', meso=parseInt(p.meso,10);
+        if(!tvs&&!(meso>=5)) return;
+        var pos=[f.geometry.coordinates[1],f.geometry.coordinates[0]], toward=(p.drct+180)%360, mph=Math.round((p.sknt||0)*1.15078), col=tvs?'#ff3b3b':'#b46bff';
+        var lines=[tvs?'Radar sees a tight, strong spin that can come before a tornado.':'Radar sees rotation in this storm (strength '+meso+').',
+          mph?'Moving '+dirWord(toward)+' at '+mph+' mph':'', p.poh?'Chance of hail: '+p.poh+'%':'', 'Radar '+p.nexrad+' at '+clock(new Date(p.valid))];
+        var pop=popupNode(tvs?'Tornado vortex signature':'Rotation on radar',lines);
+        if(mph) drawPath(HZ.rot,pos,toward,mph,new Date(p.valid).getTime(),col,2,pop);
+        else L.circleMarker(pos,{radius:7,color:'#fff',weight:2.5,fillColor:col,fillOpacity:1}).bindPopup(pop).addTo(HZ.rot);
+        rot.push({event:tvs?'Tornado vortex signature':'Rotation on radar',k:'rot',center:pos,mo:mph?{toward:toward,mph:mph,time:new Date(p.valid)}:null});
+      });
+      hazData.rot=rot;
+    }).catch(function(){});
+    getJSON(IEM+'/geojson/lsr.geojson?hours=6').then(function(d){
+      HZ.lsr.clearLayers();
+      (d.features||[]).forEach(function(f){
+        var p=f.properties, t=String(p.typetext||'').toUpperCase(), c=/TORNADO|FUNNEL|WATERSPOUT/.test(t)?'T':/HAIL/.test(t)?'H':/WND|WIND/.test(t)?'W':/FLOOD/.test(t)?'F':'O';
+        if(c==='O') return;
+        var mag=p.magnitude&&p.magnitude!=='None'?p.magnitude+' '+String(p.unit||'').toLowerCase():'';
+        L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="lsr lsr-'+c+'">'+c+'</div>',iconSize:[18,18],iconAnchor:[9,9]}),keyboard:false})
+          .bindPopup(popupNode(lsrName(p.typetext),[mag,p.city+', '+p.county+' County, '+p.state,'Reported '+fmtTime(p.valid)+(p.source?' ('+p.source+')':''),p.remark]))
+          .addTo(HZ.lsr);
+      });
+    }).catch(function(){});
+    getJSON('https://www.spc.noaa.gov/products/outlook/day1otlk_cat.lyr.geojson').then(function(d){
+      HZ.spc.clearLayers();
+      (d.features||[]).filter(function(f){ return f.properties.DN>=3; }).forEach(function(f){
+        var p=f.properties;
+        L.geoJSON(f,{style:{color:p.stroke,weight:1.5,fillColor:p.fill,fillOpacity:.2}}).bindPopup(popupNode(p.LABEL2||p.LABEL,['Storm Prediction Center outlook, valid until '+fmtTime(p.EXPIRE_ISO)])).addTo(HZ.spc);
+      });
+    }).catch(function(){});
+    Promise.all([pW,pR]).then(drawNearby);
+  }
+  function drawNearby(){
+    var n=$('nearby'); if(!n||!current) return; clear(n);
+    var me=[current.g.lat,current.g.lon], items=[];
+    hazData.warns.concat(hazData.rot).forEach(function(h){
+      var d=miles(me[0],me[1],h.center[0],h.center[1]); if(d>100) return;
+      var it={h:h,d:d,b:bearing(me[0],me[1],h.center[0],h.center[1]),eta:null};
+      if(h.mo&&h.mo.mph>0&&d>3){
+        var toMe=bearing(h.center[0],h.center[1],me[0],me[1]), diff=Math.abs(((h.mo.toward-toMe)+540)%360-180);
+        if(diff<60&&d*Math.sin(diff*Math.PI/180)<12){ var mins=d*Math.cos(diff*Math.PI/180)/h.mo.mph*60; if(mins<=120) it.eta=Math.max(5,Math.round(mins/5)*5); }
+      }
+      items.push(it);
+    });
+    var rank={tor:0,ewx:1,rot:2,svr:3,ffw:4,smw:5};
+    items.sort(function(a,b){ return (a.eta!=null?-1:0)-(b.eta!=null?-1:0) || rank[a.h.k]-rank[b.h.k] || a.d-b.d; });
+    n.appendChild(el('h3','','Storms within 100 miles'));
+    if(!items.length){ n.appendChild(el('div','sub','No tornado, severe thunderstorm or flash flood warnings and no rotating storms within 100 miles right now.')); return; }
+    items.slice(0,8).forEach(function(it){
+      var h=it.h, row=el('div','near '+h.k+(it.eta!=null?' toward':'')), txt=el('p');
+      txt.appendChild(el('b','',h.event));
+      var where=it.d<3?'Right around your location':Math.round(it.d)+' miles '+dirWord(it.b)+' of you';
+      txt.appendChild(document.createTextNode(where+(h.mo&&h.mo.mph?', moving '+dirWord(h.mo.toward)+' at '+h.mo.mph+' mph.':'.')));
+      if(it.eta!=null) txt.appendChild(el('div','',"It's headed your way and could reach your area in about "+it.eta+' minutes if it keeps this path.'));
+      row.appendChild(txt);
+      var b=el('button','ghost','Show on map'); b.type='button';
+      b.onclick=function(){ $('radarPanel').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'}); map.flyTo(h.center,9,{duration:REDUCED?0:1.2}); };
+      row.appendChild(b); n.appendChild(row);
+    });
+    n.appendChild(el('div','sub','From National Weather Service warnings and radar. Paths assume the storm keeps its current speed and direction. Follow your local warnings.'));
+  }
   function drawHours(d){
     var n=ready('hours'), box=el('div','hours'), per=d.properties.periods||[];
     per.slice(0,12).forEach(function(h,i){
