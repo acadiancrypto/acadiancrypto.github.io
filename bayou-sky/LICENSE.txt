@@ -1,0 +1,22 @@
+Bayou Sky
+Copyright (c) 2026 Joseph Williams. All rights reserved.
+
+Bayou Sky, including its code, design, text, icons and artwork, belongs to
+Joseph Williams. No permission is given to copy, change, publish, share,
+sublicense or sell any part of it, in whole or in part, without written
+permission from Joseph Williams.
+
+You may view this code on GitHub and use the Bayou Sky app at
+https://acadiancrypto.github.io/bayou-sky/ for your own personal use.
+
+Third-party parts keep their own licenses:
+- Leaflet map library (lib/leaflet/): BSD 2-Clause License, see lib/leaflet/LICENSE.txt
+- Limelight font (fonts/): SIL Open Font License 1.1, see fonts/OFL-Limelight.txt
+
+Weather, radar, warning, map and other data shown in the app come from NOAA,
+the National Weather Service, the Storm Prediction Center, the National
+Hurricane Center, the NOAA Space Weather Prediction Center, the Iowa
+Environmental Mesonet, the U.S. Geological Survey and Open-Meteo, under their
+own terms.
+
+To ask for permission, email acadiancrypto@gmail.com.
