@@ -156,7 +156,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
 
   <div class="panel">
     <form id="f">
-      <label>City <input class="city" id="city" placeholder="e.g. Sun" autocomplete="off" required></label>
+      <label>City <input class="city" id="city" placeholder="e.g. Baton Rouge" autocomplete="off" required></label>
       <label>State <input class="state" id="state" placeholder="LA or Louisiana" autocomplete="off" required></label>
       <button type="submit">Get weather</button>
       <button type="button" class="ghost tall" id="locBtn">&#128205; Use my location</button>
@@ -604,10 +604,11 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
   addEventListener('online',refresh);
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 
-  /* start: link with ?city=&state= or ?lat=&lon=, else Sun, LA */
+  /* start: a shared link (?city=&state= or ?lat=&lon=) opens that place; otherwise start blank so people search for their own */
   var q=new URLSearchParams(location.search), qlat=parseFloat(q.get('lat')), qlon=parseFloat(q.get('lon'));
   if(!isNaN(qlat)&&!isNaN(qlon)) lookupCoords(qlat,qlon);
-  else { var qc=q.get('city')||'Sun', qs=q.get('state')||'LA'; $('city').value=qc; $('state').value=qs; lookup(qc,qs); }
+  else if(q.get('city')&&q.get('state')){ $('city').value=q.get('city'); $('state').value=q.get('state'); lookup(q.get('city'),q.get('state')); }
+  else $('status').textContent='Type a city and state, or tap Use my location.';
 })();
 </script>
 </body>
