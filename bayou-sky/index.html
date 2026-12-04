@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/limelight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <style>
 :root{
   --fg:#f4f7fc; --muted:rgba(232,240,252,.72); --glass:rgba(10,16,30,.42); --glass2:rgba(255,255,255,.08);
@@ -35,8 +37,11 @@ body[data-night="1"][data-wx="cloudy"],body[data-night="1"][data-wx="fog"]{--s1:
 #flash{position:fixed;inset:0;background:#dfe7ff;opacity:0;pointer-events:none;z-index:1}
 .wrap{position:relative;z-index:2;max-width:1150px;margin:0 auto;padding:16px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{width:44px;height:44px}
-h1{font-size:1.6rem;margin:0;letter-spacing:.3px}
+@font-face{font-family:'Limelight';src:url('fonts/limelight-latin-400-normal.woff2') format('woff2');font-display:swap}
+.logo{width:44px;height:44px;border-radius:11px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+h1{font-family:'Limelight',Georgia,serif;font-weight:400;font-size:1.75rem;margin:0;letter-spacing:.02em;line-height:1.1}
+a.home{color:inherit;text-decoration:none}
+a.home:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h2{font-size:1.02rem;margin:0 0 12px;display:flex;align-items:center;gap:8px;font-weight:600}
 .sub{color:var(--muted);font-size:.88rem}
 .panel{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;
@@ -141,20 +146,69 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
 .i-fog{animation:drift 4s ease-in-out infinite}
 .i-fog:nth-of-type(2){animation-delay:1s;animation-direction:reverse}
 .i-moon{animation:sunpulse 6s ease-in-out infinite;transform-origin:32px 32px}
+/* ===== opening screen ===== */
+#hero,#welcome,.fine{display:none}
+body.welcome{background:var(--waterDeep,#0b1433)}
+body.welcome header,body.welcome #bg,body.welcome #sky{display:none}
+body.welcome #hero{display:block;position:absolute;left:0;top:0;width:100%;height:100svh;z-index:1;overflow:hidden}
+#hero svg{display:block;width:100%;height:100%}
+body.welcome #welcome{display:block;text-align:center;padding-top:var(--wmTop,24svh)}
+.wm-wrap{position:relative;display:inline-block;animation:wmIn 1.8s .25s ease both}
+@keyframes wmIn{from{opacity:0}to{opacity:1}}
+:root{--wmSize:clamp(44px,12.6vw,136px)}
+.wordmark{margin:0;font-size:var(--wmSize);line-height:1.2;letter-spacing:.015em;padding:0 .06em;color:var(--wmColor,#120b1d);text-shadow:var(--wmGlow,none);white-space:nowrap}
+.wm-reflect{position:absolute;left:0;right:0;top:0;transform-origin:50% 100%;transform:scaleY(-1);opacity:.34;filter:url(#ripple) blur(.5px);
+  -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 35%,transparent 80%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 35%,transparent 80%);pointer-events:none}
+.tag{max-width:32em;margin:calc(var(--wmSize)*1.08) auto 0;padding:0 12px;color:rgba(244,240,255,.9);font-size:1.02rem;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+body.welcome #searchPanel{max-width:720px;margin:18px auto 0;background:rgba(8,8,26,.5);animation-delay:.5s}
+body.welcome .fine{display:block;max-width:720px;margin:10px auto 0;text-align:center;font-size:.76rem;color:rgba(232,236,252,.62)}
+body.welcome footer{text-align:center}
+#hero .rise{animation:heroRise 2.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroRise{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+#hero .glint{transform-box:fill-box;transform-origin:center;animation:shimmer 3.4s ease-in-out infinite}
+@keyframes shimmer{0%,100%{opacity:var(--o,.6);transform:scaleX(1)}50%{opacity:calc(var(--o,.6)*.3);transform:scaleX(.82)}}
+#hero .tw{animation:twinkle 4.5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.25}}
+#hero .moss{transform-box:fill-box;transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+#hero .drift{animation:drift2 70s ease-in-out infinite alternate}
+@keyframes drift2{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@media (max-width:520px){body.welcome #welcome{padding-top:var(--wmTop,27svh)}body.welcome #searchPanel{margin-left:4px;margin-right:4px}.tag{font-size:.95rem}}
+/* ===== radar map ===== */
+#map{height:340px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#0b1433;z-index:0}
+.mapbar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mapbar input[type=range]{flex:1 1 110px;min-width:90px;padding:0;border:0;background:none;accent-color:var(--accent)}
+.ftime{font-variant-numeric:tabular-nums;font-size:.86rem;min-width:7.2em}
+.legend{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);margin-top:8px}
+.legend i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#04e9e7,#019ff4,#02fd02,#01c501,#008e00,#fdf802,#e5bc00,#fd9500,#fd0000,#bc0000,#f800fd)}
+.radarpanel.full{position:fixed;inset:0;z-index:1000;margin:0;border-radius:0;display:flex;flex-direction:column;background:rgba(6,10,24,.97);animation:none}
+.radarpanel.full #map{flex:1;height:auto}
+body.mapfull{overflow:hidden}
+.here-dot{width:16px;height:16px;border-radius:50%;background:#7cc4ff;border:3px solid #fff;box-shadow:0 0 0 0 rgba(124,196,255,.8);animation:herepulse 2s ease-out infinite}
+@keyframes herepulse{to{box-shadow:0 0 0 16px rgba(124,196,255,0)}}
+.leaflet-container{font:inherit;font-size:.78rem}
+.leaflet-control-attribution{background:rgba(10,16,30,.72)!important;color:rgba(255,255,255,.75)}
+.leaflet-control-attribution a{color:var(--accent)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:520px){.big{font-size:3.2rem}.hero .icon{width:90px;height:90px}input.city,input.state{width:100%}form label{flex:1 1 140px}}
 </style>
 </head>
-<body data-wx="clear">
+<body data-wx="clear" class="welcome">
 <div id="bg"></div><canvas id="sky"></canvas>
 <div id="flash"></div>
+<div id="hero" aria-hidden="true"></div>
 <div class="wrap">
   <header>
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g class="i-rays" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"><line x1="32" y1="4" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="60"/><line x1="4" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="60" y2="32"/><line x1="12" y1="12" x2="18" y2="18"/><line x1="46" y1="46" x2="52" y2="52"/><line x1="12" y1="52" x2="18" y2="46"/><line x1="46" y1="18" x2="52" y2="12"/></g><circle class="i-sun" cx="32" cy="32" r="12" fill="#ffc83d"/></svg>
-    <div><h1>Bayou Sky</h1><div class="sub">Live from NOAA and the National Weather Service. For information only. Follow official guidance in an emergency.</div></div>
+    <a class="home" href="./" tabindex="-1" aria-hidden="true"><img class="logo" src="icons/icon-192.png" alt="" width="44" height="44"></a>
+    <div><h1><a class="home" href="./" title="Start a new search">Bayou Sky</a></h1><div class="sub">Live from NOAA and the National Weather Service. For information only. Follow official guidance in an emergency.</div></div>
   </header>
 
-  <div class="panel">
+  <section id="welcome">
+    <div class="wm-wrap"><h1 class="wordmark" id="wm">Bayou Sky</h1><div class="wordmark wm-reflect" aria-hidden="true">Bayou Sky</div></div>
+    <p class="tag">Weather, alerts and radar for any U.S. town, plus the sun, the aurora and the tropics.</p>
+  </section>
+
+  <div class="panel" id="searchPanel">
     <form id="f">
       <label>City <input class="city" id="city" placeholder="e.g. Baton Rouge" autocomplete="off" required></label>
       <label>State <input class="state" id="state" placeholder="LA or Louisiana" autocomplete="off" required></label>
@@ -165,12 +219,23 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
     <div class="recent" id="recent"></div>
     <div class="sub" id="status" style="margin-top:8px"></div>
   </div>
+  <p class="fine">Live from NOAA and the National Weather Service. For information only. Follow official guidance in an emergency.</p>
 
   <div id="out" hidden>
     <div class="panel"><h2>&#9888;&#65039; Active weather alerts</h2><div id="alerts" class="loading">Loading</div></div>
     <div class="grid">
       <div class="panel"><h2>Right now <span class="sub" id="placeName"></span></h2><div id="now" class="loading">Loading</div></div>
-      <div class="panel"><h2>Radar</h2><div id="radar" class="loading">Loading</div></div>
+      <div class="panel radarpanel" id="radarPanel"><h2>Radar <span class="sub" id="radarAge"></span></h2>
+        <div id="map" role="region" aria-label="Radar map. Drag to move, pinch or use the plus and minus buttons to zoom."></div>
+        <div class="mapbar">
+          <button type="button" class="ghost" id="playBtn">Pause</button>
+          <input type="range" id="frameSlider" min="0" max="10" value="10" aria-label="Radar time">
+          <span class="ftime" id="frameTime">--</span>
+          <button type="button" class="ghost" id="fullBtn">Full screen</button>
+        </div>
+        <div class="legend" aria-hidden="true"><span>Light</span><i></i><span>Heavy</span></div>
+        <div id="radar"></div>
+      </div>
     </div>
     <div class="panel"><h2>Next 12 hours</h2><div id="hours" class="loading">Loading</div></div>
     <div class="panel"><h2>7-day forecast</h2><div id="days" class="loading">Loading</div></div>
@@ -183,9 +248,10 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
       <div id="aurora" class="loading">Loading</div>
     </div>
   </div>
-  <footer>Data: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>, <a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener">National Hurricane Center</a>. City search by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Refreshes every 10 minutes while open. Bayou Sky is not affiliated with NOAA or the National Weather Service. <a href="privacy.html">Privacy policy</a></footer>
+  <footer>Data: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>, <a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener">National Hurricane Center</a>. City search by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Radar map tiles from the <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet</a>, base maps from the <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS National Map</a>. Refreshes every 10 minutes while open. Bayou Sky is not affiliated with NOAA or the National Weather Service. <a href="privacy.html">Privacy policy</a></footer>
 </div>
 
+<script src="lib/leaflet/leaflet.js"></script>
 <script>
 (function(){
   var STATES={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};
@@ -275,6 +341,141 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
   addEventListener('resize',resize); resize();
   if(!REDUCED) requestAnimationFrame(loop); else draw(0);
 
+  /* ================= opening screen: the bayou at this time of day ================= */
+  var heroEl=$('hero'), wmEl=$('wm');
+  function dayPhase(){
+    var d=new Date(), h=d.getHours()+d.getMinutes()/60, y=d.getFullYear();
+    var doy=Math.floor((d-new Date(y,0,1))/864e5)+1;
+    var dst=d.getTimezoneOffset()<Math.max(new Date(y,0,1).getTimezoneOffset(),new Date(y,6,1).getTimezoneOffset());
+    var len=12+2.2*Math.sin(2*Math.PI*(doy-80)/365), noon=12.3+(dst?1:0), rise=noon-len/2, set=noon+len/2;
+    if(h<rise-.6||h>set+.9) return 'night';
+    if(h<rise+.9) return 'dawn';
+    if(h>set-.9) return 'dusk';
+    return 'day';
+  }
+  var PAL={
+    night:{sky:['#02040c','#0a1033','#232a66'],water:['#1a2150','#03040a'],land:'#02030a',far:'#0c1030',wm:'#eeeaff',glow:'0 0 28px rgba(170,185,255,.55)',glint:'#cfd7ff'},
+    dawn:{sky:['#1a2350','#7b4f88','#f6ae80'],water:['#77507f','#100a1e'],land:'#170e25',far:'#5b3d6c',wm:'#170e25',glow:'none',glint:'#ffdcb8'},
+    day:{sky:['#2468c4','#5aa1e2','#d3ecff'],water:['#5a8fb8','#0c2640'],land:'#102019',far:'#4f7375',wm:'#102019',glow:'none',glint:'#ffffff'},
+    dusk:{sky:['#20134a','#76407b','#f7a04c'],water:['#6e3c60','#0f0919'],land:'#110a1c',far:'#4b2b52',wm:'#110a1c',glow:'none',glint:'#ffd690'}
+  };
+  function seeded(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+  function f1(n){ return Math.round(n*10)/10; }
+  function cypress(x,base,h,R,col){
+    var top=base-h, fl=h*.1, tw=h*.028, s='', i;
+    s+='<path fill="'+col+'" d="M'+f1(x-fl)+','+f1(base)+' C'+f1(x-tw*1.6)+','+f1(base-h*.1)+' '+f1(x-tw*1.1)+','+f1(base-h*.3)+' '+f1(x-tw*.6)+','+f1(top+h*.12)+' L'+f1(x+tw*.6)+','+f1(top+h*.12)+' C'+f1(x+tw*1.1)+','+f1(base-h*.3)+' '+f1(x+tw*1.6)+','+f1(base-h*.1)+' '+f1(x+fl)+','+f1(base)+'Z"/>';
+    var pads=5+Math.floor(R()*3), moss='';
+    for(i=0;i<pads;i++){
+      var py=top+h*(.03+i*.085+R()*.04), side=(i%2?1:-1)*(.3+R()*.7), px=x+side*h*(.06+R()*.14);
+      var pw=h*(.15+R()*.13)*(1-i*.05), ph=pw*.3;
+      s+='<path stroke="'+col+'" stroke-width="'+f1(Math.max(1.2,h*.011))+'" fill="none" d="M'+f1(x)+','+f1(py+ph*1.6)+' Q'+f1((x+px)/2)+','+f1(py+ph*1.4)+' '+f1(px)+','+f1(py+ph*.3)+'"/>';
+      s+='<ellipse fill="'+col+'" cx="'+f1(px)+'" cy="'+f1(py)+'" rx="'+f1(pw)+'" ry="'+f1(ph)+'"/>';
+      s+='<ellipse fill="'+col+'" cx="'+f1(px-pw*.45)+'" cy="'+f1(py+ph*.35)+'" rx="'+f1(pw*.55)+'" ry="'+f1(ph*.75)+'"/>';
+      s+='<ellipse fill="'+col+'" cx="'+f1(px+pw*.5)+'" cy="'+f1(py+ph*.3)+'" rx="'+f1(pw*.5)+'" ry="'+f1(ph*.7)+'"/>';
+      var strands=3+Math.floor(R()*4), g='<g class="moss" style="animation-delay:-'+f1(R()*7)+'s">';
+      for(var k=0;k<strands;k++){
+        var sx=px+(R()-.5)*pw*1.6, sy=py+ph*.6, L=ph*(1.3+R()*2.6), sw=Math.max(1.4,pw*(.025+R()*.02));
+        g+='<path fill="'+col+'" d="M'+f1(sx-sw)+','+f1(sy)+' Q'+f1(sx-sw*.4)+','+f1(sy+L*.6)+' '+f1(sx+(R()-.5)*sw*2)+','+f1(sy+L)+' Q'+f1(sx+sw*.4)+','+f1(sy+L*.6)+' '+f1(sx+sw)+','+f1(sy)+'Z"/>';
+      }
+      moss+=g+'</g>';
+    }
+    for(i=0;i<3;i++){ var kx=x+(R()-.5)*h*.5, kh=h*(.025+R()*.03), kw=kh*.45; s+='<path fill="'+col+'" d="M'+f1(kx-kw)+','+f1(base)+' L'+f1(kx)+','+f1(base-kh)+' L'+f1(kx+kw)+','+f1(base)+'Z"/>'; }
+    return s+moss;
+  }
+  function reeds(x,base,h,R,col){
+    var s='', n=6+Math.floor(R()*5);
+    for(var i=0;i<n;i++){ var rx=x+(R()-.5)*h*.6, rh=h*(.5+R()*.5), lean=(R()-.5)*h*.25;
+      s+='<path stroke="'+col+'" stroke-width="'+f1(Math.max(1,h*.025))+'" fill="none" stroke-linecap="round" d="M'+f1(rx)+','+f1(base)+' Q'+f1(rx+lean*.3)+','+f1(base-rh*.6)+' '+f1(rx+lean)+','+f1(base-rh)+'"/>';
+      if(R()<.45) s+='<rect fill="'+col+'" x="'+f1(rx+lean*.85-h*.03)+'" y="'+f1(base-rh*.92)+'" width="'+f1(h*.06)+'" height="'+f1(h*.2)+'" rx="'+f1(h*.03)+'"/>'; }
+    return s;
+  }
+  function drawHero(){
+    if(!document.body.classList.contains('welcome')) return;
+    var phase=dayPhase(), P=PAL[phase], R=seeded(20260), W=document.documentElement.clientWidth;
+    var bs=document.body.style; bs.setProperty('--wmColor',P.wm); bs.setProperty('--wmGlow',P.glow); bs.setProperty('--waterDeep',P.water[1]);
+    heroEl.style.height='100svh';
+    var foot=document.querySelector('footer').getBoundingClientRect();
+    var H=Math.max(innerHeight,Math.round(foot.bottom+scrollY+28)); heroEl.style.height=H+'px';
+    var wr=wmEl.getBoundingClientRect(), hz=Math.round(wr.bottom+scrollY), wmHalf=wr.width/2;
+    var mn=Math.min(W,innerHeight), s='', i, x;
+    s+='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none"><defs>';
+    s+='<linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.sky[0]+'"/><stop offset=".55" stop-color="'+P.sky[1]+'"/><stop offset="1" stop-color="'+P.sky[2]+'"/></linearGradient>';
+    s+='<linearGradient id="hwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.water[0]+'"/><stop offset=".6" stop-color="'+P.water[1]+'"/><stop offset="1" stop-color="'+P.water[1]+'"/></linearGradient>';
+    s+='<radialGradient id="hglow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>';
+    s+='<radialGradient id="hsun" cx=".5" cy=".42"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff9f3d"/></radialGradient>';
+    s+='<linearGradient id="haur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b6bff" stop-opacity="0"/><stop offset=".45" stop-color="#3ddc97" stop-opacity=".9"/><stop offset="1" stop-color="#3ddc97" stop-opacity="0"/></linearGradient>';
+    s+='<linearGradient id="hfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+    s+='<mask id="hmask" maskUnits="userSpaceOnUse" x="0" y="'+hz+'" width="'+W+'" height="'+(H-hz)+'"><rect x="0" y="'+hz+'" width="'+W+'" height="'+f1((H-hz)*.55)+'" fill="url(#hfade)"/></mask>';
+    s+='<linearGradient id="hmist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+    s+='<filter id="hsoft" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="'+f1(Math.max(2,hz*.012))+'"/></filter>';
+    s+='<filter id="hblur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="'+f1(mn*.03)+'"/></filter>';
+    s+='<filter id="ripple" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.09" numOctaves="1" seed="4">'+(REDUCED?'':'<animate attributeName="baseFrequency" dur="9s" values="0.004 0.09;0.004 0.11;0.004 0.09" repeatCount="indefinite"/>')+'</feTurbulence><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    s+='<filter id="lripple" x="0" y="-5%" width="100%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.003 0.07" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    s+='</defs><rect width="'+W+'" height="'+hz+'" fill="url(#hsky)"/>';
+    /* stars and aurora */
+    if(phase==='night'||phase==='dawn'){
+      var ns=phase==='night'?Math.round(W*H/5200):Math.round(W*H/22000);
+      for(i=0;i<ns;i++){ var sy=R()*hz*(phase==='night'?.92:.5), op=phase==='night'?.35+R()*.65:.2+R()*.35;
+        s+='<circle'+(R()<.35?' class="tw" style="animation-delay:-'+f1(R()*4.5)+'s"':'')+' cx="'+f1(R()*W)+'" cy="'+f1(sy)+'" r="'+f1(.4+R()*1.1)+'" fill="#fff" opacity="'+f1(op)+'"/>'; }
+    }
+    if(phase==='night'){
+      s+='<g class="drift" opacity=".26" filter="url(#hblur)">';
+      for(i=0;i<2;i++){ var ay=hz*(.18+i*.16), amp=hz*.06, th=hz*(.14-i*.04), d='M-40,'+f1(ay);
+        for(x=0;x<=W+40;x+=W/6) d+=' Q'+f1(x+W/12)+','+f1(ay+(R()-.5)*amp*2)+' '+f1(x+W/6)+','+f1(ay+(R()-.5)*amp);
+        d+=' L'+f1(W+40)+','+f1(ay+th)+' L-40,'+f1(ay+th)+'Z'; s+='<path d="'+d+'" fill="url(#haur)"/>'; }
+      s+='</g>';
+    }
+    /* sun or moon */
+    var bx, by, br;
+    if(phase==='night'){ bx=W*.8; by=hz*.3; br=Math.max(14,Math.min(30,W*.028));
+      s+='<g class="rise"><circle cx="'+f1(bx)+'" cy="'+f1(by)+'" r="'+f1(br*6)+'" fill="url(#hglow)" opacity=".5"/><circle cx="'+f1(bx)+'" cy="'+f1(by)+'" r="'+f1(br)+'" fill="#f3eed4"/><circle cx="'+f1(bx-br*.3)+'" cy="'+f1(by-br*.2)+'" r="'+f1(br*.18)+'" fill="#d9d2b4"/><circle cx="'+f1(bx+br*.3)+'" cy="'+f1(by+br*.3)+'" r="'+f1(br*.12)+'" fill="#d9d2b4"/></g>';
+    } else if(phase==='day'){ bx=W*.82; by=hz*.26; br=Math.max(20,Math.min(42,W*.033));
+      s+='<g class="rise"><circle cx="'+f1(bx)+'" cy="'+f1(by)+'" r="'+f1(br*5)+'" fill="url(#hglow)" opacity=".8"/><circle cx="'+f1(bx)+'" cy="'+f1(by)+'" r="'+f1(br)+'" fill="#fff6d6"/></g>';
+      for(i=0;i<4;i++){ var cxp=R()*W, cyp=hz*(.12+R()*.4), cs=mn*(.05+R()*.05);
+        s+='<g class="drift" style="animation-delay:-'+f1(R()*70)+'s" fill="#fff" opacity="'+f1(.55+R()*.3)+'"><ellipse cx="'+f1(cxp)+'" cy="'+f1(cyp)+'" rx="'+f1(cs*2.2)+'" ry="'+f1(cs*.55)+'"/><ellipse cx="'+f1(cxp-cs*.6)+'" cy="'+f1(cyp-cs*.35)+'" rx="'+f1(cs*.9)+'" ry="'+f1(cs*.55)+'"/><ellipse cx="'+f1(cxp+cs*.5)+'" cy="'+f1(cyp-cs*.5)+'" rx="'+f1(cs)+'" ry="'+f1(cs*.7)+'"/></g>'; }
+    } else { bx=phase==='dusk'?W/2:W*.32; br=Math.max(48,Math.min(150,mn*(phase==='dusk'?.17:.11))); by=hz-br*(phase==='dusk'?.3:.15);
+      s+='<g class="rise"><circle cx="'+f1(bx)+'" cy="'+f1(by)+'" r="'+f1(br*2.6)+'" fill="url(#hglow)" opacity=".55"/><circle cx="'+f1(bx)+'" cy="'+f1(by)+'" r="'+f1(br)+'" fill="url(#hsun)"'+(phase==='dawn'?' opacity=".92"':'')+'/></g>';
+      for(i=0;i<3;i++){ var sty=hz*(.35+i*.14+R()*.05), stx=R()*W*.6;
+        var stw=W*(.18+R()*.22);
+        s+='<ellipse class="drift" filter="url(#hsoft)" cx="'+f1(stx+stw)+'" cy="'+f1(sty)+'" rx="'+f1(stw)+'" ry="'+f1(Math.max(3,hz*.018))+'" fill="'+(phase==='dusk'?'#ffb47a':'#ffd2c0')+'" opacity=".3"/>'; }
+    }
+    /* water */
+    s+='<rect y="'+hz+'" width="'+W+'" height="'+(H-hz)+'" fill="url(#hwater)"/>';
+    /* the land: far shore plus cypress groves on both sides */
+    var land='', farH=Math.max(5,hz*.025), d2='M0,'+hz;
+    for(x=0;x<=W;x+=W/40) d2+=' L'+f1(x)+','+f1(hz-farH*(.4+R()*.9));
+    land+='<path fill="'+P.far+'" d="'+d2+' L'+W+','+hz+'Z"/>';
+    for(x=R()*30;x<W;x+=18+R()*46){ var mh=farH*(1.6+R()*2.6); land+=cypress(x,hz,mh,R,P.far); }
+    var clear=wmHalf+mn*.04, sideW=Math.max(40,W/2-clear), th0=Math.min(hz*.82,Math.max(150,mn*.62)), nT=Math.max(2,Math.min(5,Math.round(sideW/(th0*.32))));
+    [-1,1].forEach(function(side){
+      for(var t=0;t<nT;t++){ var frac=nT===1?0:t/(nT-1);
+        var tx=side<0? (-th0*.06+frac*(sideW-th0*.08)) : (W+th0*.06-frac*(sideW-th0*.08));
+        var hh=th0*(1-frac*.38)*(.88+R()*.2);
+        land+=cypress(tx,hz,hh,R,P.land);
+      }
+      land+=reeds(side<0?sideW*.85:W-sideW*.85,hz,Math.max(18,hz*.07),R,P.land);
+    });
+    s+='<g id="hland">'+land+'</g>';
+    /* reflection of the land, rippled and fading with depth */
+    s+='<g mask="url(#hmask)"><g opacity=".45" filter="url(#lripple)" transform="matrix(1,0,0,-1,0,'+(2*hz)+')"><use href="#hland"/></g></g>';
+    /* glints under the sun or moon */
+    var gl=phase==='night'?11:16, gy=hz+4, gEnd=hz+wr.height*.92;
+    for(i=0;i<gl;i++){ gy+=3+i*1.5*(mn/700+.5); if(gy>gEnd) break;
+      var gw=(phase==='night'?br*2.4:br*1.5)*(1-i/gl*.55)*(.55+R()*.7), op=(phase==='night'?.55:.8)*(1-i/gl*.6);
+      s+='<rect class="glint" style="--o:'+f1(op)+';animation-delay:-'+f1(R()*3.4)+'s" x="'+f1(bx-gw/2+(R()-.5)*br*.4)+'" y="'+f1(gy)+'" width="'+f1(gw)+'" height="'+f1(phase==='night'?1.6:2.4)+'" rx="1.2" fill="'+P.glint+'" opacity="'+f1(op)+'"/>'; }
+    /* low mist on the water at night and dawn */
+    if(phase!=='day') s+='<rect x="0" y="'+f1(hz-farH*3)+'" width="'+W+'" height="'+f1(farH*7)+'" fill="url(#hmist)" opacity="'+(phase==='night'?'.07':'.14')+'"/>';
+    heroEl.innerHTML=s+'</svg>';
+  }
+  function leaveWelcome(){
+    if(!document.body.classList.contains('welcome')) return;
+    document.body.classList.remove('welcome'); heroEl.innerHTML='';
+    ['--wmColor','--wmGlow','--waterDeep'].forEach(function(p){ document.body.style.removeProperty(p); });
+    scrollTo(0,0);
+  }
+  var heroTimer=null;
+  addEventListener('resize',function(){ clearTimeout(heroTimer); heroTimer=setTimeout(drawHero,180); });
+
   /* ================= recent places ================= */
   function loadRecent(){ try{ return JSON.parse(localStorage.getItem('ww_recent')||'[]'); }catch(e){ return []; } }
   function saveRecent(p){ var list=loadRecent().filter(function(x){ return x.label!==p.label; }); list.unshift(p); try{ localStorage.setItem('ww_recent',JSON.stringify(list.slice(0,8))); }catch(e){} drawRecent(); }
@@ -312,6 +513,7 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
     });
   }
   function start(g,label,query){
+    leaveWelcome();
     current={g:g,label:label,query:query};
     try{ history.replaceState(null,'',location.pathname+query); }catch(e){}
     document.title=label+' \u2022 Bayou Sky';
@@ -334,8 +536,8 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
     if(!current) return; var g=current.g;
     if(navigator.onLine===false){ $('status').textContent='You are offline. Connect to the internet to get live weather.'; return; }
     $('status').textContent='Showing '+current.label+' ('+g.lat.toFixed(2)+', '+g.lon.toFixed(2)+'). Updated '+new Date().toLocaleTimeString()+'.';
-    ['alerts','now','radar','hours','days','solar','tropics','aurora'].forEach(function(id){ var n=$(id); clear(n); n.className='loading'; n.textContent='Loading'; });
-    loadAlerts(g.lat,g.lon); loadNWS(g.lat,g.lon); loadSolar(); loadAurora(g.lat,g.lon); loadTropics();
+    ['alerts','now','hours','days','solar','tropics','aurora'].forEach(function(id){ var n=$(id); clear(n); n.className='loading'; n.textContent='Loading'; });
+    loadAlerts(g.lat,g.lon); loadNWS(g.lat,g.lon); showMap(g.lat,g.lon); loadSolar(); loadAurora(g.lat,g.lon); loadTropics();
   }
 
   /* ================= alerts ================= */
@@ -363,11 +565,10 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
       getJSON(p.forecast).then(drawDays).catch(function(e){ fail('days','Forecast unavailable ('+e.message+').'); });
       var hp=getJSON(p.forecastHourly);
       hp.then(drawHours).catch(function(e){ fail('hours','Hourly forecast unavailable ('+e.message+').'); });
-      drawRadar(p);
       getJSON(p.observationStations).then(function(st){ return tryStations((st.features||[]).slice(0,4).map(function(f){ return f.properties.stationIdentifier; }),0); })
         .then(function(o){ return hp.then(function(h){ drawNow(o,h); },function(){ drawNow(o,null); }); })
         .catch(function(e){ fail('now','Current observations unavailable ('+e.message+').'); });
-    }).catch(function(e){ ['now','radar','hours','days'].forEach(function(id){ fail(id,'NWS has no data for this spot ('+e.message+'). It only covers the U.S.'); }); });
+    }).catch(function(e){ ['now','hours','days'].forEach(function(id){ fail(id,'NWS has no data for this spot ('+e.message+'). It only covers the U.S.'); }); });
   }
   function tryStations(ids,i){
     if(i>=ids.length) return Promise.reject(new Error('no nearby station reporting'));
@@ -396,12 +597,81 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
     var g=el('div','stats'); stats.forEach(function(s){ var c=el('div','stat'); c.appendChild(el('b','',s[1])); c.appendChild(el('span','',s[0])); g.appendChild(c); }); n.appendChild(g);
     setSky(kind,!day);
   }
-  function drawRadar(p){
+  /* ================= radar map (zoom, drag, animated loop) ================= */
+  var IEM='https://mesonet.agron.iastate.edu', USGS='https://basemap.nationalmap.gov/arcgis/rest/services/';
+  var map=null, hereMarker=null, mapKey='', frames=[], frameIdx=0, playTimer=null, playing=true, framesLoadedAt=0;
+  function pad2(n){ return (n<10?'0':'')+n; }
+  function stamp(d){ return d.getUTCFullYear()+pad2(d.getUTCMonth()+1)+pad2(d.getUTCDate())+pad2(d.getUTCHours())+pad2(d.getUTCMinutes()); }
+  function clock(d){ return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+  function showMap(lat,lon){
     var n=ready('radar');
-    if(p.radarStation){ var img=document.createElement('img'); img.className='radar'; img.alt='Radar loop'; img.src='https://radar.weather.gov/ridge/standard/'+p.radarStation+'_loop.gif?t='+Date.now(); img.onerror=function(){ img.remove(); n.insertBefore(el('div','err','Radar image could not load.'),n.firstChild); }; n.appendChild(img); n.appendChild(el('div','sub','Live loop from radar '+p.radarStation)); }
-    var a=el('a','','Full forecast on weather.gov →'); a.href='https://forecast.weather.gov/MapClick.php?lat='+current.g.lat+'&lon='+current.g.lon; a.target='_blank'; a.rel='noopener';
+    var a=el('a','','Full forecast on weather.gov'); a.href='https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon; a.target='_blank'; a.rel='noopener';
     var w=el('div'); w.style.marginTop='8px'; w.appendChild(a); n.appendChild(w);
+    if(!window.L){ n.insertBefore(el('div','err','The radar map could not load. Check your connection and try again.'),n.firstChild); return; }
+    if(!map){
+      map=L.map('map',{zoomSnap:.5,minZoom:3,maxZoom:12,scrollWheelZoom:false,worldCopyJump:true});
+      map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+      var usgs='Base map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS</a>';
+      var topo=L.tileLayer(USGS+'USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:12,attribution:usgs});
+      var sat=L.layerGroup([L.tileLayer(USGS+'USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:12,attribution:usgs}),
+        L.tileLayer(IEM+'/c/tile.py/1.0.0/usstates/{z}/{x}/{y}.png',{maxZoom:12,opacity:.8})]);
+      topo.addTo(map);
+      L.control.layers({'Map':topo,'Satellite':sat},null,{position:'topright'}).addTo(map);
+      map.on('click',function(){ map.scrollWheelZoom.enable(); });
+      map.on('mouseout',function(){ map.scrollWheelZoom.disable(); });
+      hereMarker=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="here-dot"></div>',iconSize:[16,16],iconAnchor:[8,8]}),keyboard:false,interactive:false}).addTo(map);
+    }
+    var key=lat.toFixed(3)+','+lon.toFixed(3);
+    if(key!==mapKey){ mapKey=key; map.setView([lat,lon],7.5); hereMarker.setLatLng([lat,lon]); }
+    setTimeout(function(){ map.invalidateSize(); },120);
+    if(Date.now()-framesLoadedAt>240000) loadFrames();
   }
+  function loadFrames(){
+    framesLoadedAt=Date.now();
+    getJSON(IEM+'/json/tms.json').then(function(d){
+      var s=(d.services||[]).filter(function(x){ return x.id==='ridge_uscomp_n0q'; })[0];
+      return s? new Date(s.utc_valid) : null;
+    }).catch(function(){ return null; }).then(function(latest){
+      var list=[], k, t;
+      for(k=10;k>=0;k--){
+        if(latest){ t=new Date(latest.getTime()-k*300000); list.push({url:IEM+'/c/tile.py/1.0.0/ridge::USCOMP-N0Q-'+stamp(t)+'/{z}/{x}/{y}.png',time:t}); }
+        else { t=new Date(Date.now()-k*300000); list.push({url:IEM+'/cache/tile.py/1.0.0/nexrad-n0q-900913'+(k?'-m'+pad2(k*5)+'m':'')+'/{z}/{x}/{y}.png',time:t,approx:true}); }
+      }
+      frames.forEach(function(f){ map.removeLayer(f.layer); });
+      frames=list.map(function(f,i){
+        f.layer=L.tileLayer(f.url,{opacity:0,zIndex:10+i,maxNativeZoom:10,maxZoom:12,
+          attribution:i===list.length-1?'Radar: <a href="https://www.weather.gov/" target="_blank" rel="noopener">NWS</a> via <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet</a>':''}).addTo(map);
+        return f;
+      });
+      var last=frames[frames.length-1];
+      $('radarAge').textContent='• latest '+(last.approx?'about ':'')+clock(last.time);
+      $('frameSlider').max=String(frames.length-1);
+      showFrame(frames.length-1);
+      if(playing) play();
+    });
+  }
+  function showFrame(i){
+    if(!frames.length) return;
+    frameIdx=i;
+    frames.forEach(function(f,j){ f.layer.setOpacity(j===i?.75:0); });
+    $('frameSlider').value=String(i);
+    var f=frames[i]; $('frameTime').textContent=(f.approx?'~':'')+clock(f.time)+(i===frames.length-1?' (now)':'');
+  }
+  function play(){
+    clearTimeout(playTimer); playing=true; $('playBtn').textContent='Pause';
+    if(REDUCED){ showFrame(frames.length-1); playing=false; $('playBtn').textContent='Play'; return; }
+    (function tick(){ if(!frames.length) return; var nx=(frameIdx+1)%frames.length; showFrame(nx); playTimer=setTimeout(tick, nx===frames.length-1?1800:550); })();
+  }
+  function pause(){ clearTimeout(playTimer); playing=false; $('playBtn').textContent='Play'; }
+  $('playBtn').onclick=function(){ if(playing) pause(); else play(); };
+  $('frameSlider').oninput=function(){ pause(); showFrame(parseInt(this.value,10)); };
+  function setFull(on){
+    $('radarPanel').classList.toggle('full',on); document.body.classList.toggle('mapfull',on);
+    $('fullBtn').textContent=on?'Close full screen':'Full screen';
+    if(map) setTimeout(function(){ map.invalidateSize(); },60);
+  }
+  $('fullBtn').onclick=function(){ setFull(!$('radarPanel').classList.contains('full')); };
+  addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('radarPanel').classList.contains('full')) setFull(false); });
   function drawHours(d){
     var n=ready('hours'), box=el('div','hours'), per=d.properties.periods||[];
     per.slice(0,12).forEach(function(h,i){
@@ -606,9 +876,12 @@ footer{margin:18px 0 30px;color:var(--muted);font-size:.78rem;position:relative;
 
   /* start: a shared link (?city=&state= or ?lat=&lon=) opens that place; otherwise start blank so people search for their own */
   var q=new URLSearchParams(location.search), qlat=parseFloat(q.get('lat')), qlon=parseFloat(q.get('lon'));
-  if(!isNaN(qlat)&&!isNaN(qlon)) lookupCoords(qlat,qlon);
-  else if(q.get('city')&&q.get('state')){ $('city').value=q.get('city'); $('state').value=q.get('state'); lookup(q.get('city'),q.get('state')); }
-  else $('status').textContent='Type a city and state, or tap Use my location.';
+  if(!isNaN(qlat)&&!isNaN(qlon)){ leaveWelcome(); lookupCoords(qlat,qlon); }
+  else if(q.get('city')&&q.get('state')){ leaveWelcome(); $('city').value=q.get('city'); $('state').value=q.get('state'); lookup(q.get('city'),q.get('state')); }
+  else {
+    $('status').textContent='Type a city and state, or tap Use my location.';
+    drawHero(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawHero);
+  }
 })();
 </script>
 </body>
