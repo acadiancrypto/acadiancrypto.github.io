@@ -1,6 +1,6 @@
 // Bayou Sky service worker: keeps the app itself available offline.
 // Weather data is always fetched live and never cached here.
-const CACHE = 'bayou-sky-v5';
+const CACHE = 'bayou-sky-v6';
 const APP_FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-48.png',
