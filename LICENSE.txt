@@ -1,0 +1,21 @@
+Acadian Digital Studio
+Copyright (c) 2026 Joseph Williams. All rights reserved.
+
+Everything in this repository and on acadiandigitalstudio.com belongs to
+Joseph Williams, doing business as Acadian Digital Studio. That includes
+Bayou Sky, the Haul Truck Load Counter (the app, its source code and the
+APK file), the studio website, and all code, designs, text, names, icons
+and artwork.
+
+No permission is given to copy, change, publish, share, sublicense, sell or
+use any part of it, in whole or in part, to make other apps, games or
+websites without written permission from Joseph Williams. Being able to see
+this code on GitHub does not give anyone the right to use it.
+
+You may use the published apps at https://acadiandigitalstudio.com for your
+own personal use.
+
+Third-party parts keep their own licenses. See bayou-sky/LICENSE.txt for
+the ones used in Bayou Sky.
+
+To ask for permission, email acadiandigitalstudios@proton.me.

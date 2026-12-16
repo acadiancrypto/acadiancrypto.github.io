@@ -2,7 +2,7 @@
 
 Live weather, alerts, radar, storm tracking, solar activity, aurora and tropical outlook for any U.S. town.
 
-Use it at **https://acadiancrypto.github.io/bayou-sky/**
+Use it at **https://acadiandigitalstudio.com/bayou-sky/**
 
 Copyright (c) 2026 Joseph Williams. All rights reserved.
 
