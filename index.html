@@ -11,7 +11,9 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#24574A">
 <meta name="copyright" content="© 2026 Joseph Williams, Acadian Digital Studio. All rights reserved.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='8' width='60' height='48' rx='6' fill='%23F2B10D' stroke='%232A271E' stroke-width='3'/%3E%3Ccircle cx='10' cy='16' r='3' fill='%237D8277'/%3E%3Ccircle cx='54' cy='16' r='3' fill='%237D8277'/%3E%3Ccircle cx='10' cy='48' r='3' fill='%237D8277'/%3E%3Ccircle cx='54' cy='48' r='3' fill='%237D8277'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial,sans-serif' font-size='28' font-weight='900' text-anchor='middle' fill='%232A271E'%3EADS%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo-180.png">
+<meta property="og:image" content="https://acadiandigitalstudio.com/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
@@ -23,8 +25,7 @@
     --cypress-soft: #4A4638;
     --bayou: #24574A;
     --bayou-dark: #1A4237;
-    --plate: #F2B10D;
-    --plate-edge: #C98F00;
+    --gold: #E2B65E;
     --steel: #7D8277;
     --measure: 62ch;
   }
@@ -45,75 +46,32 @@
 
   a { color: var(--bayou); text-underline-offset: 3px; }
   a:hover { color: var(--bayou-dark); }
-  :focus-visible { outline: 3px solid var(--plate); outline-offset: 3px; border-radius: 4px; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
 
-  /* ---------- Hero: the builder's plate ---------- */
+  /* ---------- Hero: logo lockup ---------- */
   .hero { padding: 72px 0 56px; }
 
-  .plate {
-    position: relative;
-    max-width: 640px;
-    padding: 30px 40px 28px;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, rgba(0,0,0,0) 2px 5px),
-      var(--plate);
-    border: 3px solid var(--cypress);
-    border-radius: 10px;
-    box-shadow: inset 0 0 0 6px var(--plate), inset 0 0 0 8px var(--plate-edge), 0 6px 0 var(--steel);
-    animation: stamp .45s cubic-bezier(.2,.9,.3,1.2) both;
-  }
+  .lockup { display: flex; align-items: center; gap: 32px; }
+  .mark { width: 176px; height: 176px; flex: none; }
 
-  .rivet {
-    position: absolute;
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #c9cdc4 0 25%, var(--steel) 60%, #5c6057 100%);
-    box-shadow: 0 1px 0 rgba(255,255,255,.4);
-  }
-  .rivet.tl { top: 12px; left: 12px; }
-  .rivet.tr { top: 12px; right: 12px; }
-  .rivet.bl { bottom: 12px; left: 12px; }
-  .rivet.br { bottom: 12px; right: 12px; }
-
-  .plate h1 {
-    margin: 0;
+  .lockup h1 { margin: 0; line-height: 1; }
+  .lockup h1 span { display: block; }
+  .lockup .name {
     font-weight: 900;
-    font-variation-settings: "wdth" 125;
-    font-size: clamp(2.1rem, 6.4vw, 3.6rem);
-    line-height: .95;
-    letter-spacing: .01em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 0 rgba(255,255,255,.45);
+    font-variation-settings: "wdth" 115;
+    font-size: clamp(2.3rem, 6vw, 4rem);
+    letter-spacing: -.005em;
   }
-  .plate h1 span { display: block; }
-  .plate h1 .studio {
-    font-variation-settings: "wdth" 125;
-    font-weight: 700;
-    font-size: .52em;
-    letter-spacing: .32em;
+  .lockup .studio {
     margin-top: .35em;
+    font-weight: 600;
+    font-variation-settings: "wdth" 100;
+    font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+    letter-spacing: .32em;
+    color: var(--bayou);
   }
-
-  .specs {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 4px 20px;
-    margin: 24px 0 0;
-    padding-top: 16px;
-    border-top: 2px solid var(--cypress);
-    font-size: 1rem;
-  }
-  .specs dt {
-    font-weight: 800;
-    font-variation-settings: "wdth" 112;
-    text-transform: uppercase;
-    font-size: .8rem;
-    letter-spacing: .08em;
-    padding-top: 3px;
-  }
-  .specs dd { margin: 0; font-weight: 500; }
 
   .lede {
     max-width: var(--measure);
@@ -122,12 +80,6 @@
     line-height: 1.5;
     color: var(--cypress-soft);
   }
-
-  @keyframes stamp {
-    from { transform: translateY(-10px) scale(1.02); box-shadow: inset 0 0 0 6px var(--plate), inset 0 0 0 8px var(--plate-edge), 0 16px 0 rgba(125,130,119,0); }
-    to   { transform: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .plate { animation: none; } }
 
   /* ---------- Sections ---------- */
   section { padding: 48px 0; }
@@ -190,7 +142,7 @@
     padding: 0;
     list-style: none;
   }
-  .next li { padding-left: 18px; border-left: 4px solid var(--plate); }
+  .next li { padding-left: 18px; border-left: 4px solid var(--gold); }
   .next h3 {
     margin: 0;
     font-weight: 800;
@@ -211,20 +163,14 @@
   }
   footer p { margin: 0 0 10px; max-width: 72ch; }
   footer .rights { font-weight: 700; color: #fff; }
-  footer a { color: var(--plate); }
+  footer a { color: var(--gold); }
   footer a:hover { color: #ffd35c; }
 
   @media (max-width: 680px) {
     body { font-size: 1.0625rem; }
     .hero { padding: 40px 0 36px; }
-    .plate { padding: 26px 24px 22px; }
-    .rivet { width: 11px; height: 11px; }
-    .rivet.tl, .rivet.tr { top: 9px; }
-    .rivet.bl, .rivet.br { bottom: 9px; }
-    .rivet.tl, .rivet.bl { left: 9px; }
-    .rivet.tr, .rivet.br { right: 9px; }
-    .specs { grid-template-columns: 1fr; gap: 0; }
-    .specs dd { margin-bottom: 8px; }
+    .lockup { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .mark { width: 120px; height: 120px; }
     .lede { font-size: 1.15rem; margin-top: 28px; }
     .product { grid-template-columns: 56px 1fr; gap: 4px 16px; }
     .product img { width: 56px; height: 56px; border-radius: 12px; grid-row: span 1; }
@@ -238,17 +184,9 @@
 <main>
   <div class="wrap">
     <header class="hero">
-      <div class="plate">
-        <span class="rivet tl" aria-hidden="true"></span>
-        <span class="rivet tr" aria-hidden="true"></span>
-        <span class="rivet bl" aria-hidden="true"></span>
-        <span class="rivet br" aria-hidden="true"></span>
-        <h1><span>Acadian Digital</span><span class="studio">Studio</span></h1>
-        <dl class="specs">
-          <dt>Model</dt><dd>Apps, watch faces and games</dd>
-          <dt>Built in</dt><dd>Louisiana, USA</dd>
-          <dt>Year</dt><dd>2026</dd>
-        </dl>
+      <div class="lockup">
+        <img class="mark" src="logo.svg" alt="Acadian Digital Studio logo: cypress trees in a swamp at dusk" width="176" height="176">
+        <h1><span class="name">Acadian Digital</span><span class="studio">Studio</span></h1>
       </div>
       <p class="lede">Acadian Digital Studio is an independent studio in Louisiana. It makes practical apps for work and everyday life, plus Galaxy Watch faces and games.</p>
     </header>
