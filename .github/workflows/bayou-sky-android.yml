@@ -1,0 +1,87 @@
+# Builds the Bayou Sky Android app and checks that it opens on an emulated phone.
+# The bundle it makes is unsigned: signing keys are never stored in this public repository.
+name: Bayou Sky Android
+
+on:
+  push:
+    paths:
+      - 'bayou-sky-android/**'
+      - '.github/workflows/bayou-sky-android.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: bayou-sky-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: bayou-sky-android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android 16 build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+      - name: Check and build
+        run: ./gradlew --no-daemon lintRelease bundleRelease assembleDebug
+      - uses: actions/upload-artifact@v5
+        with:
+          name: bayou-sky-android
+          path: |
+            bayou-sky-android/app/build/outputs/bundle/release/*.aab
+            bayou-sky-android/app/build/outputs/apk/debug/*.apk
+            bayou-sky-android/app/build/reports/lint-results-release.html
+      - name: Open the app on an emulated phone
+        env:
+          # avdmanager and the emulator otherwise look for the phone in different folders.
+          ANDROID_AVD_HOME: /tmp/avd
+        run: |
+          trap 'tail -5 /tmp/emulator.log || true' EXIT
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$SDK/sdkmanager" "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          EMULATOR=$!
+          for i in $(seq 60); do
+            kill -0 $EMULATOR || { echo "::error::The emulator stopped before the phone started"; exit 1; }
+            adb devices | grep -q 'emulator-.*device' && break
+            sleep 2
+          done
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          adb logcat -c
+          adb shell am start -W -n com.acadiandigitalstudio.bayousky/.LauncherActivity
+          sleep 25
+          adb exec-out screencap -p > /tmp/opened.png
+          adb logcat -d > /tmp/log.txt
+          echo "Browser: $(adb shell pm list packages com.android.chrome)"
+          grep -A12 'FATAL EXCEPTION' /tmp/log.txt | head -40 || true
+          grep -E 'START u0|Force finishing' /tmp/log.txt | tail -20 || true
+          # The page itself is shown by Chrome, so either app may be on top.
+          TOP=$(adb shell dumpsys activity activities | grep -m1 'ResumedActivity' || true)
+          echo "::notice::On screen after opening: $TOP"
+          echo "$TOP" | grep -E 'com.acadiandigitalstudio.bayousky|com.android.chrome'
+          if grep -A3 'FATAL EXCEPTION' /tmp/log.txt | grep 'com.acadiandigitalstudio.bayousky'; then exit 1; fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: emulator-check
+          path: |
+            /tmp/opened.png
+            /tmp/log.txt
+            /tmp/emulator.log
