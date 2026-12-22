@@ -70,7 +70,8 @@ jobs:
           adb exec-out screencap -p > /tmp/opened.png
           adb logcat -d > /tmp/log.txt
           echo "Browser: $(adb shell pm list packages com.android.chrome)"
-          grep -iE 'bayousky|AndroidRuntime|TWALauncher|TwaProvider|CustomTabs|START u0|am_crash|Force finishing' /tmp/log.txt | tail -60 || true
+          grep -A12 'FATAL EXCEPTION' /tmp/log.txt | head -40 || true
+          grep -E 'START u0|Force finishing' /tmp/log.txt | tail -20 || true
           # The page itself is shown by Chrome, so either app may be on top.
           TOP=$(adb shell dumpsys activity activities | grep -m1 'ResumedActivity' || true)
           echo "::notice::On screen after opening: $TOP"
