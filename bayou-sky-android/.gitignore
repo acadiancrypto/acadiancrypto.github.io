@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+# Signing keys must never be committed: this repository is public.
+*.jks
+*.keystore
+*.p12
