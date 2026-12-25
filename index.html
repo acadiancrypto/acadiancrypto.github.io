@@ -151,6 +151,42 @@
   }
   .next p { margin: 6px 0 0; }
 
+  /* ---------- On Grade feature ---------- */
+  .feature .tag {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--cypress);
+    color: var(--gold);
+    font-size: .85rem;
+    font-weight: 700;
+    font-variation-settings: "wdth" 108;
+  }
+  .feature figure { margin: 0; }
+  .feature img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 2px solid var(--cypress);
+    background: var(--cypress);
+  }
+  .feature figcaption { margin-top: 8px; font-size: .95rem; color: var(--cypress-soft); }
+  .feature .lead-shot { margin-top: 8px; }
+  .shots {
+    display: grid;
+    grid-template-columns: 1.778fr 1.778fr 0.462fr;
+    gap: 16px;
+    margin-top: 20px;
+    align-items: start;
+  }
+  .feature .audience { margin: -12px 0 24px; max-width: var(--measure); font-weight: 600; color: var(--bayou-dark); }
+  .feature .learn-head { margin: 28px 0 0; font-weight: 800; font-variation-settings: "wdth" 112; font-size: 1.25rem; }
+  .feature .learn { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; max-width: 760px; }
+  .feature .learn li { padding-left: 18px; border-left: 4px solid var(--gold); }
+  .feature .status { margin: 20px 0 0; font-size: .95rem; color: var(--cypress-soft); }
+
   .contact p { margin: 0; max-width: var(--measure); }
   .contact a { font-weight: 700; }
 
@@ -177,6 +213,9 @@
     .product .actions { grid-column: 1 / -1; grid-row: auto; margin-top: 16px; }
     .product .btn { display: block; text-align: center; }
     .next { grid-template-columns: 1fr; gap: 24px; }
+    .shots { grid-template-columns: 1fr; }
+    .shots .phone { max-width: 260px; }
+    .feature .learn { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -213,6 +252,46 @@
         </div>
         <div class="actions"><a class="btn" href="load-counter/">Get the load counter</a></div>
       </article>
+    </section>
+
+    <section class="feature" aria-labelledby="ongrade">
+      <span class="tag">Game in development</span>
+      <h2 id="ongrade">On Grade</h2>
+      <p class="section-note">New to dirt work? On Grade teaches you to read grade before you're on the job. Learn what the stakes mean, how to run a grade rod with a laser, and how to tell the operator where to cut and where to fill. No experience needed: every step is explained, and you can practice as many jobs as you like.</p>
+      <p class="audience">Made for new hands, laborers who want to move up, and anyone curious how a building pad gets to grade.</p>
+
+      <figure class="lead-shot">
+        <img src="on-grade/checking-a-stake.jpg" width="1600" height="900" loading="lazy"
+             alt="On Grade screenshot: a grade rod on a stake marked F 0.72 on a dirt building pad, with a rotating laser on a tripod in the background. The side panel shows the rod reading, the fill call, a profile diagram and the field book.">
+        <figcaption>Checking a stake: slide the receiver onto the beam, read the rod and make the call. It goes on the stake and in your field book.</figcaption>
+      </figure>
+
+      <div class="shots">
+        <figure>
+          <img src="on-grade/assessment-report.jpg" width="1200" height="675" loading="lazy"
+               alt="On Grade assessment report showing a passing score, a skill breakdown and the lot painted red where it needs cut and blue where it needs fill.">
+          <figcaption>Every job ends with a report that explains anything you missed</figcaption>
+        </figure>
+        <figure>
+          <img src="on-grade/lesson-briefing.jpg" width="1200" height="675" loading="lazy"
+               alt="On Grade lesson briefing with learning objectives, a profile diagram of the benchmark, laser beam and design grade, and the formulas for HI and grade rod.">
+          <figcaption>A briefing walks you through the method before you start</figcaption>
+        </figure>
+        <figure class="phone">
+          <img src="on-grade/on-a-phone.jpg" width="540" height="1169" loading="lazy"
+               alt="On Grade on a phone: the rod close-up with the laser receiver on grade at the benchmark.">
+          <figcaption>Practice on your phone</figcaption>
+        </figure>
+      </div>
+
+      <h3 class="learn-head">What you'll learn</h3>
+      <ul class="learn">
+        <li>What a benchmark is, and why every number on the job ties back to it</li>
+        <li>How to read a grade rod to the hundredth of a foot</li>
+        <li>How to find your HI and your grade rod, step by step</li>
+        <li>How to call cut and fill, with a hint whenever you're stuck</li>
+      </ul>
+      <p class="status">In development for Windows. Lesson 1, Grade Checker, is built and in private testing. Lessons on dozers, excavators and GPS machine control come next.</p>
     </section>
 
     <section aria-labelledby="next">
